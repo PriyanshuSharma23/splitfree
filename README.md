@@ -43,6 +43,12 @@ Register these exact redirects with the two providers.
 
 In Cloudflare, open Workers & Pages → splitfree → Settings → Variables and Secrets. Add the four provider values below as secrets and deploy the change. Check [provider status](https://split.priyanshuhq.com/api/config) for google and github set to true and email set to false.
 
+## Owner dashboard
+
+Open `/admin` and sign in with the SplitFree account linked to the GitHub account identified by the Worker secret `ADMIN_GITHUB_ACCOUNT_ID`. Use the GitHub account's numeric ID. The API checks the linked identity on every request and denies access when the secret is unset.
+
+The dashboard shows aggregate counts for registered accounts, signups in the last 7 and 30 days, groups, expenses that have not been deleted, and settlements.
+
 ## Social login
 
 Create a Google OAuth web client and a GitHub OAuth app for each environment you need. Register the exact callbacks below with the provider, replacing ORIGIN with the local or deployed URL without a trailing slash.

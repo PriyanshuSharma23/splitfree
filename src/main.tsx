@@ -1,3 +1,4 @@
+import { AdminView } from './components/admin'
 import { Choice } from './components/ui/choice'
 import { Label } from './components/ui/label'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs'
@@ -315,11 +316,13 @@ function Shell() {
   const [installed, setInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches)
   const [currencyChoice, setCurrencyChoice] = useState<Currency>()
   const [notice, setNotice] = useState('')
+  const pathname = location.pathname
+  const admin = pathname === '/admin'
   const dashboardQuery = useQuery({
     queryKey: ['dashboard', viewer.id],
     queryFn: () => (demo ? Promise.resolve(readDemo()) : api<Dashboard>('/dashboard')),
     networkMode: 'always',
-    enabled: !session.isPending,
+    enabled: !session.isPending && !admin,
   })
   const providers = useQuery({
     queryKey: ['config'],
@@ -327,12 +330,12 @@ function Shell() {
     enabled: signIn,
   })
   const dashboard = dashboardQuery.data
-  const pathname = location.pathname
   const groupId = pathname.startsWith('/groups/') ? pathname.split('/')[2] : undefined
   const token = pathname.startsWith('/join/') ? pathname.split('/')[2] : undefined
   const currentGroup = dashboard?.groups.find((group) => group.id === groupId)
   const active = groupId ? '/groups' : pathname
-  const currentTitle = navigation.find((item) => item.to === active)?.label ?? 'Invitation'
+  const currentTitle =
+    navigation.find((item) => item.to === active)?.label ?? (admin ? 'Admin' : 'Invitation')
 
   useEffect(() => {
     const capture = (event: Event) => {
@@ -452,6 +455,7 @@ function Shell() {
                     const result = await authClient.signOut()
                     if (result.error) throw new Error(result.error.message)
                     query.removeQueries({ queryKey: ['dashboard', viewer.id] })
+                    query.removeQueries({ queryKey: ['admin-stats', viewer.id] })
                     window.location.assign('/')
                   } catch {
                     setNotice('Sign-out failed. Try again.')
@@ -461,13 +465,15 @@ function Shell() {
                 <LogOut size={16} /> Sign out
               </Button>
             )}
-            <Button variant="default" size="small" onClick={addExpense} className="top-expense">
-              <Plus size={17} /> Add expense
-            </Button>
+            {!admin && (
+              <Button variant="default" size="small" onClick={addExpense} className="top-expense">
+                <Plus size={17} /> Add expense
+              </Button>
+            )}
           </div>
         </header>
         <main className="main">
-          {demo && !token && !session.isPending && (
+          {demo && !token && !admin && !session.isPending && (
             <p className="demo-note">Demo workspace · Changes stay in this browser</p>
           )}
           {notice && (
@@ -478,7 +484,9 @@ function Shell() {
               </Button>
             </p>
           )}
-          {token ? (
+          {admin ? (
+            <AdminView viewerId={session.data?.user.id} signIn={() => setSignIn(true)} />
+          ) : token ? (
             session.isPending ? (
               <p className="muted">Checking your session…</p>
             ) : (
@@ -635,7 +643,7 @@ function Shell() {
           </Link>
         ))}
       </nav>
-      {!token && (
+      {!token && !admin && (
         <Button className="floating-expense" aria-label="Add expense" onClick={addExpense}>
           <Plus size={25} />
         </Button>
@@ -652,7 +660,7 @@ function Shell() {
       {signIn && (
         <SignIn
           providers={providers.data}
-          destination={token ? pathname : '/'}
+          destination={token || admin ? pathname : '/'}
           onClose={() => setSignIn(false)}
         />
       )}
@@ -691,6 +699,7 @@ const routeTree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: '/groups/$id' }),
   createRoute({ getParentRoute: () => root, path: '/friends' }),
   createRoute({ getParentRoute: () => root, path: '/activity' }),
+  createRoute({ getParentRoute: () => root, path: '/admin' }),
   createRoute({ getParentRoute: () => root, path: '/join/$token' }),
 ])
 const router = createRouter({ routeTree, defaultNotFoundComponent: Shell })

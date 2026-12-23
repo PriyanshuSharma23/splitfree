@@ -40,6 +40,15 @@ export type Group = {
 }
 export type Friend = { id: string; name: string; createdAt: string; userId: string | null }
 export type Viewer = { id: string; name: string }
+export type AdminStats = {
+  users: number
+  signups7Days: number
+  signups30Days: number
+  groups: number
+  expenses: number
+  settlements: number
+  checkedAt: string
+}
 export type Dashboard = { groups: Group[]; friends: Friend[] }
 export type Transfer = Omit<Settlement, 'id' | 'createdAt'>
 

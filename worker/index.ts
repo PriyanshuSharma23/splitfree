@@ -16,6 +16,7 @@ import {
   makeSettlement,
   settlementInput,
   type Dashboard,
+  type AdminStats,
   type Group,
   type Viewer,
 } from '../src/domain'
@@ -31,6 +32,7 @@ type Bindings = {
   GOOGLE_CLIENT_SECRET?: string
   GITHUB_CLIENT_ID?: string
   GITHUB_CLIENT_SECRET?: string
+  ADMIN_GITHUB_ACCOUNT_ID?: string
 }
 const database = (env: Bindings) => drizzle(env.DB, { schema })
 const cryptoId = () => crypto.randomUUID()
@@ -81,6 +83,7 @@ app.use('*', async (c, next) => {
   }
   await next()
 })
+
 app.get('/config', (c) => c.json(providers(c.env)))
 app.on(['GET', 'POST'], '/auth/*', (c) => auth(c.env).handler(c.req.raw))
 app.use('*', async (c, next) => {
@@ -89,6 +92,32 @@ app.use('*', async (c, next) => {
   c.set('viewer', { id: session.user.id, name: session.user.name })
   c.set('db', database(c.env))
   await next()
+})
+
+app.get('/admin/stats', async (c) => {
+  const { DB, ADMIN_GITHUB_ACCOUNT_ID: owner } = c.env
+  const allowed =
+    owner &&
+    (await DB.prepare("SELECT 1 FROM account WHERE provider_id = 'github' AND account_id = ? AND user_id = ?")
+      .bind(owner, c.get('viewer').id)
+      .first())
+  if (!allowed) throw new HTTPException(403, { message: 'This page is restricted to the site owner.' })
+
+  const timestamp = Date.now()
+  const day = 86_400_000
+  const totals = await DB.prepare(
+    `SELECT count(*) AS users,
+      count(CASE WHEN created_at >= ? THEN 1 END) AS signups7Days,
+      count(CASE WHEN created_at >= ? THEN 1 END) AS signups30Days,
+      (SELECT count(*) FROM groups) AS groups,
+      (SELECT count(*) FROM expenses WHERE deleted_at IS NULL) AS expenses,
+      (SELECT count(*) FROM settlements) AS settlements
+    FROM user`,
+  )
+    .bind(timestamp - 7 * day, timestamp - 30 * day)
+    .first<Omit<AdminStats, 'checkedAt'>>()
+  if (!totals) throw new HTTPException(503, { message: 'Admin stats are temporarily unavailable.' })
+  return c.json({ ...totals, checkedAt: new Date(timestamp).toISOString() } satisfies AdminStats)
 })
 
 async function body<T>(request: Request, validator: ZodType<T>) {

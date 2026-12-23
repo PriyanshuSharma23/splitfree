@@ -20,12 +20,14 @@ function browser() {
 const owner = browser()
 const guest = browser()
 await owner('/dashboard', undefined, 401)
+await owner('/admin/stats', undefined, 401)
 for (const [name, client] of [
   ['Owner', owner],
   ['Guest', guest],
 ]) {
   await client('/auth/sign-up/email', { name, email: randomUUID() + '@example.com', password: randomUUID() })
 }
+await owner('/admin/stats', undefined, 403)
 const { id } = await owner('/groups', { name: 'Test trip', theme: 'travel', currency: 'INR' }, 201)
 const group = '/groups/' + id
 await guest(group + '/guests', { name: 'Unauthorized' }, 404)
