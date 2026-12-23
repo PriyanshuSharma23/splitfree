@@ -1,0 +1,44 @@
+{
+  "name": "splitfree",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "serve": "wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.0.0",
+    "@tanstack/react-query": "^5",
+    "@tanstack/react-router": "^1",
+    "better-auth": "^1.5",
+    "class-variance-authority": "^0.7",
+    "clsx": "^2",
+    "drizzle-orm": "^0.45",
+    "hono": "^4",
+    "lucide-react": "^0.562",
+    "react": "^19",
+    "react-dom": "^19",
+    "tailwind-merge": "^3",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1",
+    "@cloudflare/workers-types": "^4",
+    "@tailwindcss/vite": "^4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "tailwindcss": "^4",
+    "typescript": "^5.9",
+    "vite": "^7",
+    "vite-plugin-pwa": "^1",
+    "vitest": "^4",
+    "wrangler": "^4"
+  },
+  "license": "MIT"
+}

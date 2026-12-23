@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "splitfree",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{"pattern": "split.priyanshuhq.com", "zone_name": "priyanshuhq.com", "custom_domain": true}],
+  "vars": {
+    "BETTER_AUTH_URL": "https://split.priyanshuhq.com"
+  },
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "splitfree",
+    "database_id": "4cbe43d4-6a7a-423c-ae18-7c9647330015"
+  }]
+}
