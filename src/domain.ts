@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { v4 as uuid } from 'uuid'
 
 export const currencies = ['INR', 'USD', 'EUR', 'GBP', 'CAD', 'AUD', 'JPY'] as const
 export type Currency = (typeof currencies)[number]
@@ -155,7 +156,7 @@ export function makeExpense(input: ExpenseInput, members: Member[]): Expense {
     weights,
     revision: 0,
     splits,
-    id: crypto.randomUUID(),
+    id: uuid(),
     createdAt: new Date().toISOString(),
   }
 }
@@ -219,5 +220,5 @@ export function makeSettlement(input: Transfer, group: Group): Settlement {
   if (data.from === data.to || !ids.has(data.from) || !ids.has(data.to)) {
     throw new Error('Choose two different people from this group.')
   }
-  return { ...data, id: crypto.randomUUID(), createdAt: new Date().toISOString() }
+  return { ...data, id: uuid(), createdAt: new Date().toISOString() }
 }

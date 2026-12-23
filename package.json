@@ -24,6 +24,7 @@
     "react": "^19",
     "react-dom": "^19",
     "tailwind-merge": "^3",
+    "uuid": "^14.0.3",
     "zod": "^4"
   },
   "devDependencies": {

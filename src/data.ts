@@ -1,4 +1,5 @@
 import { createAuthClient } from 'better-auth/react'
+import { v4 as uuid } from 'uuid'
 import {
   friendInput,
   groupInput,
@@ -112,7 +113,7 @@ export function readDemo(): DemoDashboard {
 
 export async function writeDemo(path: string, data: unknown): Promise<{ id?: string; token?: string }> {
   const dashboard = readDemo()
-  const id = crypto.randomUUID()
+  const id = uuid()
   const createdAt = new Date().toISOString()
   if (path === '/groups') {
     dashboard.groups.unshift({
